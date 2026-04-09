@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>吃喝云搭子 · 商户服务平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #F0EDE6; display: flex; justify-content: center; }
+.app { max-width: 390px; width: 100%; background: #FAF8F5; min-height: 100vh; font-family: 'Noto Sans SC', sans-serif; position: relative; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+.home-hero { background: #1A1208; padding: 52px 24px 36px; position: relative; overflow: hidden; }
+.home-hero::before { content: ''; position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; border: 40px solid rgba(212,167,80,0.12); border-radius: 50%; }
+.home-hero::after { content: ''; position: absolute; bottom: -30px; left: 30px; width: 120px; height: 120px; border: 24px solid rgba(212,167,80,0.08); border-radius: 50%; }
+.badge-top { display: inline-block; background: rgba(212,167,80,0.2); color: #D4A750; font-size: 11px; letter-spacing: 2px; padding: 4px 12px; border-radius: 20px; margin-bottom: 20px; }
+.hero-title { font-family: 'Noto Serif SC', serif; font-size: 26px; font-weight: 600; color: #F5EDD8; line-height: 1.35; margin-bottom: 8px; }
+.hero-sub { font-size: 13px; color: rgba(245,237,216,0.55); line-height: 1.7; margin-bottom: 28px; }
+.hero-stats { display: flex; gap: 28px; }
+.stat-num { font-family: 'Noto Serif SC', serif; font-size: 22px; color: #D4A750; font-weight: 600; display: block; }
+.stat-label { font-size: 11px; color: rgba(245,237,216,0.45); margin-top: 2px; display: block; }
+
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 20px 0; }
+.quick-card { background: #fff; border-radius: 14px; padding: 18px 16px; cursor: pointer; border: 1px solid #F0EDE6; -webkit-tap-highlight-color: transparent; }
+.quick-card:active { opacity: 0.85; }
+.quick-card.gold { background: #1A1208; border-color: #1A1208; }
+.q-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 10px; }
+.q-icon.amber { background: #FEF3D7; }
+.q-icon.green { background: #E8F5E2; }
+.q-icon.blue { background: #E6F0FB; }
+.q-icon.gold-bg { background: rgba(212,167,80,0.2); }
+.q-title { font-size: 14px; font-weight: 500; color: #1A1208; display: block; margin-bottom: 3px; }
+.quick-card.gold .q-title { color: #F5EDD8; }
+.q-desc { font-size: 12px; color: #9B9488; line-height: 1.5; display: block; }
+.quick-card.gold .q-desc { color: rgba(245,237,216,0.5); }
+
+.section { padding: 20px 20px 0; }
+.sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.sec-title { font-size: 15px; font-weight: 500; color: #1A1208; }
+.sec-more { font-size: 12px; color: #9B9488; cursor: pointer; }
+
+.scroll-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.scroll-row::-webkit-scrollbar { display: none; }
+.m-card { flex-shrink: 0; width: 148px; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #F0EDE6; }
+.m-img { width: 100%; height: 88px; background: #F0EDE6; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.m-info { padding: 10px 12px; }
+.m-name { font-size: 13px; font-weight: 500; color: #1A1208; display: block; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.m-tag { font-size: 11px; color: #9B9488; display: block; }
+.m-badge { display: inline-block; background: #FEF3D7; color: #A07020; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+.m-badge.green { background: #E8F5E2; color: #2E6B20; }
+
+.svc-list { display: flex; flex-direction: column; gap: 10px; }
+.svc-row { background: #fff; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; border: 1px solid #F0EDE6; cursor: pointer; }
+.svc-dot { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.svc-dot.s1 { background: #FEF3D7; }
+.svc-dot.s2 { background: #E8F5E2; }
+.svc-dot.s3 { background: #E6F0FB; }
+.svc-name { font-size: 14px; font-weight: 500; color: #1A1208; display: block; margin-bottom: 3px; }
+.svc-desc { font-size: 12px; color: #9B9488; display: block; }
+
+.bottom-nav { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #F0EDE6; display: flex; padding: 10px 0 18px; }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-size: 10px; color: #C8C2B5; }
+.nav-item.cur .nav-label { color: #D4A750; }
+
+.page-hd { background: #1A1208; padding: 52px 24px 28px; }
+.back-btn { display: flex; align-items: center; gap: 4px; color: rgba(245,237,216,0.6); font-size: 13px; cursor: pointer; margin-bottom: 20px; }
+.page-title { font-family: 'Noto Serif SC', serif; font-size: 22px; color: #F5EDD8; font-weight: 600; margin-bottom: 6px; }
+.page-sub { font-size: 13px; color: rgba(245,237,216,0.5); }
+
+.plan-wrap { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.plan-card { background: #fff; border-radius: 16px; padding: 20px; border: 1.5px solid #F0EDE6; position: relative; overflow: hidden; }
+.plan-card.hot { border-color: #D4A750; background: #FFFBF0; }
+.plan-badge { position: absolute; top: 0; right: 0; background: #D4A750; color: #fff; font-size: 11px; padding: 5px 14px; border-radius: 0 16px 0 10px; }
+.plan-name { font-size: 16px; font-weight: 500; color: #1A1208; display: block; margin-bottom: 4px; }
+.plan-line { font-size: 12px; color: #9B9488; display: block; margin-bottom: 16px; }
+.plan-price { display: flex; align-items: baseline; gap: 4px; margin-bottom: 16px; }
+.p-num { font-family: 'Noto Serif SC', serif; font-size: 28px; color: #1A1208; font-weight: 600; }
+.plan-card.hot .p-num { color: #A07020; }
+.p-unit { font-size: 13px; color: #9B9488; }
+.feat-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.feat-list li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #4A4438; }
+.ck { width: 16px; height: 16px; border-radius: 50%; background: #E8F5E2; color: #2E7D32; font-size: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.plan-card.hot .ck { background: #FEF3D7; color: #A07020; }
+.plan-btn { margin-top: 18px; width: 100%; padding: 13px; border-radius: 10px; border: 1.5px solid #1A1208; background: transparent; font-family: 'Noto Sans SC', sans-serif; font-size: 14px; font-weight: 500; color: #1A1208; cursor: pointer; }
+.plan-card.hot .plan-btn { background: #1A1208; color: #F5EDD8; }
+
+.redir-body { padding: 32px 24px; display: flex; flex-direction: column; align-items: center; }
+.redir-icon { width: 72px; height: 72px; border-radius: 50%; background: #FEF3D7; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 24px; }
+.redir-title { font-family: 'Noto Serif SC', serif; font-size: 20px; color: #1A1208; font-weight: 600; margin-bottom: 16px; }
+.sel-card { background: #FFFBF0; border: 1px solid #D4A750; border-radius: 14px; padding: 16px 20px; width: 100%; margin-bottom: 20px; }
+.sel-label { font-size: 12px; color: #A07020; margin-bottom: 4px; display: block; }
+.sel-name { font-size: 15px; font-weight: 500; color: #1A1208; display: block; }
+.sel-price { font-size: 13px; color: #A07020; margin-top: 4px; display: block; }
+.redir-tip { font-size: 13px; color: #6B6459; line-height: 1.8; margin-bottom: 6px; text-align: center; }
+.redir-note { font-size: 12px; color: #9B9488; margin-bottom: 28px; text-align: center; line-height: 1.6; }
+.go-btn { width: 100%; padding: 16px; border-radius: 12px; border: none; background: #1A1208; color: #F5EDD8; font-family: 'Noto Sans SC', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; margin-bottom: 12px; }
+.back-link { font-size: 13px; color: #9B9488; cursor: pointer; }
+
+.merchant-list { padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.ml-row { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 12px; padding: 14px; border: 1px solid #F0EDE6; }
+.ml-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.ml-name { font-size: 14px; font-weight: 500; color: #1A1208; }
+.ml-tag { font-size: 12px; color: #9B9488; margin-top: 2px; }
+.ml-badge { font-size: 11px; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
+.ml-badge.amber { background: #FEF3D7; color: #A07020; }
+.ml-badge.green { background: #E8F5E2; color: #2E6B20; }
+.ml-more { display: flex; align-items: center; gap: 12px; background: #F5F0E8; border-radius: 12px; padding: 14px; border: 1px dashed #D4A750; cursor: pointer; }
+
+.svc-body { padding: 20px; }
+.svc-card { background: #fff; border-radius: 14px; padding: 18px; border: 1px solid #F0EDE6; margin-bottom: 12px; }
+.svc-card-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.svc-card-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.svc-card-title { font-size: 15px; font-weight: 500; color: #1A1208; }
+.svc-card-sub { font-size: 12px; color: #9B9488; }
+.svc-step { background: #FAF8F5; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.svc-step:last-child { margin-bottom: 0; }
+.svc-step-title { font-size: 13px; font-weight: 500; color: #1A1208; margin-bottom: 4px; }
+.svc-step-desc { font-size: 12px; color: #6B6459; line-height: 1.7; }
+.svc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.svc-grid-item { background: #FAF8F5; border-radius: 8px; padding: 10px 12px; }
+.svc-grid-name { font-size: 12px; font-weight: 500; color: #1A1208; }
+.svc-grid-sub { font-size: 11px; color: #9B9488; margin-top: 3px; }
+
+.lock-body { padding: 24px 20px; }
+.lock-card { background: #fff; border-radius: 16px; padding: 24px; border: 1px solid #F0EDE6; text-align: center; margin-bottom: 16px; }
+.lock-icon { font-size: 32px; margin-bottom: 12px; }
+.lock-title { font-size: 15px; font-weight: 500; color: #1A1208; margin-bottom: 8px; }
+.lock-desc { font-size: 13px; color: #9B9488; line-height: 1.7; margin-bottom: 20px; }
+.lock-btn { padding: 12px 32px; border-radius: 10px; border: none; background: #1A1208; color: #F5EDD8; font-family: 'Noto Sans SC', sans-serif; font-size: 14px; cursor: pointer; }
+.hint-card { background: #FEF9EC; border-radius: 14px; padding: 16px; border: 1px solid #F0DFA0; }
+.hint-title { font-size: 13px; font-weight: 500; color: #7A5C00; margin-bottom: 8px; }
+.hint-item { font-size: 12px; color: #6B5500; margin-bottom: 4px; }
+
+.pb { padding-bottom: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- 首页 -->
+<div class="screen active" id="s-home">
+  <div class="home-hero">
+    <div class="badge-top">富阳本地商业流量平台</div>
+    <div class="hero-title">吃喝云搭子<br>商户服务平台</div>
+    <div class="hero-sub">流量陪跑 + 转化陪跑<br>帮你建一套不依赖运气的生意系统</div>
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num">16+</span><span class="stat-label">合作商户</span></div>
+      <div class="stat-item"><span class="stat-num">3大</span><span class="stat-label">内容平台</span></div>
+      <div class="stat-item"><span class="stat-num">6个月</span><span class="stat-label">内容追踪</span></div>
+    </div>
+  </div>
+
+  <div class="quick-grid">
+    <div class="quick-card gold" onclick="go('s-join')">
+      <div class="q-icon gold-bg">🏪</div>
+      <span class="q-title">商户入会</span>
+      <span class="q-desc">立即申请加入平台</span>
+    </div>
+    <div class="quick-card" onclick="go('s-service')">
+      <div class="q-icon amber">📊</div>
+      <span class="q-title">服务详情</span>
+      <span class="q-desc">了解全套交付内容</span>
+    </div>
+    <div class="quick-card" onclick="go('s-merchant')">
+      <div class="q-icon green">🔍</div>
+      <span class="q-title">已入会商户</span>
+      <span class="q-desc">16家合作伙伴</span>
+    </div>
+    <div class="quick-card" onclick="go('s-dashboard')">
+      <div class="q-icon blue">📈</div>
+      <span class="q-title">我的数据</span>
+      <span class="q-desc">查看运营报告</span>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:20px;">
+    <div class="sec-header">
+      <span class="sec-title">精选合作商户</span>
+      <span class="sec-more" onclick="go('s-merchant')">查看全部 ›</span>
+    </div>
+    <div class="scroll-row">
+      <div class="m-card"><div class="m-img">☕</div><div class="m-info"><span class="m-name">马蒂尔</span><span class="m-tag">咖啡·披萨·花艺</span><span class="m-badge">流量会员</span></div></div>
+      <div class="m-card"><div class="m-img">🍄</div><div class="m-info"><span class="m-name">云南菌子火锅</span><span class="m-tag">特色火锅</span><span class="m-badge green">全套会员</span></div></div>
+      <div class="m-card"><div class="m-img">🌿</div><div class="m-info"><span class="m-name">GreenPark绿荫</span><span class="m-tag">咖啡</span><span class="m-badge">流量会员</span></div></div>
+      <div class="m-card"><div class="m-img">🍷</div><div class="m-info"><span class="m-name">红酒坊</span><span class="m-tag">葡萄酒吧·私宴</span><span class="m-badge green">全套会员</span></div></div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top:20px;">
+    <div class="sec-header"><span class="sec-title">平台服务</span></div>
+    <div class="svc-list">
+      <div class="svc-row" onclick="go('s-service')">
+        <div class="svc-dot s1">📍</div>
+        <div style="flex:1;"><span class="svc-name">流量陪跑</span><span class="svc-desc">诊断·博主匹配·内容审计·数据追踪</span></div>
+        <span style="color:#C8C2B5;font-size:14px;">›</span>
+      </div>
+      <div class="svc-row" onclick="go('s-service')">
+        <div class="svc-dot s2">🔄</div>
+        <div style="flex:1;"><span class="svc-name">转化陪跑</span><span class="svc-desc">产品优化·话术培训·私域运营·联盟</span></div>
+        <span style="color:#C8C2B5;font-size:14px;">›</span>
+      </div>
+      <div class="svc-row" onclick="go('s-service')">
+        <div class="svc-dot s3">📋</div>
+        <div style="flex:1;"><span class="svc-name">数字资产报告</span><span class="svc-desc">季度+年度，数据可留存可复用</span></div>
+        <span style="color:#C8C2B5;font-size:14px;">›</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pb" style="height:20px;"></div>
+  <div class="bottom-nav">
+    <div class="nav-item cur"><span class="nav-icon">🏠</span><span class="nav-label" style="color:#D4A750;">首页</span></div>
+    <div class="nav-item" onclick="go('s-merchant')"><span class="nav-icon">🏪</span><span class="nav-label">商户</span></div>
+    <div class="nav-item" onclick="go('s-join')"><span class="nav-icon">✚</span><span class="nav-label">入会</span></div>
+    <div class="nav-item" onclick="go('s-dashboard')"><span class="nav-icon">📊</span><span class="nav-label">数据</span></div>
+  </div>
+</div>
+
+<!-- 入会方案页 -->
+<div class="screen" id="s-join">
+  <div class="page-hd">
+    <div class="back-btn" onclick="go('s-home')">‹ 返回</div>
+    <div class="page-title">商户入会申请</div>
+    <div class="page-sub">选择方案，24小时内我们主动联系你</div>
+  </div>
+  <div class="plan-wrap">
+    <div class="plan-card">
+      <span class="plan-name">流量会员 · 标准版</span>
+      <span class="plan-line">多平台曝光与流量建设</span>
+      <div class="plan-price"><span class="p-num">¥19,800</span><span class="p-unit">/ 年</span></div>
+      <ul class="feat-list">
+        <li><div class="ck">✓</div>全平台流量健康诊断报告</li>
+        <li><div class="ck">✓</div>抖音+小红书+美团三平台矩阵</li>
+        <li><div class="ck">✓</div>专属博主精准匹配</li>
+        <li><div class="ck">✓</div>AI+人工双轨内容审计</li>
+        <li><div class="ck">✓</div>6个月内容存续追踪</li>
+        <li><div class="ck">✓</div>季度数据复盘报告</li>
+      </ul>
+      <button class="plan-btn" onclick="pick('流量会员·标准版','¥19,800 / 年')">申请标准版</button>
+    </div>
+    <div class="plan-card hot">
+      <div class="plan-badge">推荐</div>
+      <span class="plan-name">流量+转化 · 全套版</span>
+      <span class="plan-line">双轨驱动，全面运营</span>
+      <div class="plan-price"><span class="p-num">¥38,800</span><span class="p-unit">/ 年</span></div>
+      <ul class="feat-list">
+        <li><div class="ck">✓</div>包含标准版全部内容</li>
+        <li><div class="ck">✓</div>产品结构与利润模型优化</li>
+        <li><div class="ck">✓</div>员工话术与成交能力培训</li>
+        <li><div class="ck">✓</div>私域运营体系搭建</li>
+        <li><div class="ck">✓</div>商业联盟与联合卖货</li>
+        <li><div class="ck">✓</div>季度+年度完整数字资产报告</li>
+      </ul>
+      <button class="plan-btn" onclick="pick('流量+转化·全套版','¥38,800 / 年')">申请全套版</button>
+    </div>
+  </div>
+</div>
+
+<!-- 跳转确认页 -->
+<div class="screen" id="s-redirect">
+  <div class="page-hd">
+    <div class="back-btn" onclick="go('s-join')">‹ 返回</div>
+    <div class="page-title">填写入会信息</div>
+    <div class="page-sub">即将跳转至申请表单</div>
+  </div>
+  <div class="redir-body">
+    <div class="redir-icon">📋</div>
+    <div class="redir-title">你已选择</div>
+    <div class="sel-card">
+      <span class="sel-label">入会方案</span>
+      <span class="sel-name" id="sel-plan">—</span>
+      <span class="sel-price" id="sel-price">—</span>
+    </div>
+    <div class="redir-tip">点击下方按钮，填写门店基本信息</div>
+    <div class="redir-note">填写完成后，我们会在 24 小时内<br>通过电话或微信主动联系你</div>
+    <button class="go-btn" onclick="openForm()">填写申请表单 →</button>
+    <span class="back-link" onclick="go('s-join')">重新选择方案</span>
+  </div>
+</div>
+
+<!-- 服务详情页 -->
+<div class="screen" id="s-service">
+  <div class="page-hd">
+    <div class="back-btn" onclick="go('s-home')">‹ 返回</div>
+    <div class="page-title">服务交付说明</div>
+    <div class="page-sub">两大业务板块 · 全程可量化</div>
+  </div>
+  <div class="svc-body">
+    <div class="svc-card">
+      <div class="svc-card-hd">
+        <div class="svc-card-icon" style="background:#FEF3D7;">📍</div>
+        <div><div class="svc-card-title">流量陪跑</div><div class="svc-card-sub">带人来</div></div>
+      </div>
+      <div class="svc-step"><div class="svc-step-title">① 探店前</div><div class="svc-step-desc">全平台流量健康诊断 → 内容矩阵方案（抖音+小红书+美团）→ 博主精准匹配</div></div>
+      <div class="svc-step"><div class="svc-step-title">② 探店中</div><div class="svc-step-desc">标准化执行包推送 → 全程催稿跟进 → AI+人工双轨审计（80分以上方可发布）</div></div>
+      <div class="svc-step"><div class="svc-step-title">③ 探店后</div><div class="svc-step-desc">6个月内容存续追踪 → 阶段性数据复盘报告 → 门店数字资产报告沉淀</div></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-card-hd">
+        <div class="svc-card-icon" style="background:#E8F5E2;">🔄</div>
+        <div><div class="svc-card-title">转化陪跑</div><div class="svc-card-sub">留住人</div></div>
+      </div>
+      <div class="svc-grid">
+        <div class="svc-grid-item"><div class="svc-grid-name">产品结构优化</div><div class="svc-grid-sub">引流款+利润款设计</div></div>
+        <div class="svc-grid-item"><div class="svc-grid-name">转化路径设计</div><div class="svc-grid-sub">到店决策链优化</div></div>
+        <div class="svc-grid-item"><div class="svc-grid-name">员工话术培训</div><div class="svc-grid-sub">成交+复购引导</div></div>
+        <div class="svc-grid-item"><div class="svc-grid-name">私域运营体系</div><div class="svc-grid-sub">会员群+公众号节奏</div></div>
+        <div class="svc-grid-item"><div class="svc-grid-name">商业联盟</div><div class="svc-grid-sub">跨店协同增量</div></div>
+        <div class="svc-grid-item"><div class="svc-grid-name">ROI可量化</div><div class="svc-grid-sub">每分钱去哪里看得见</div></div>
+      </div>
+    </div>
+    <button style="width:100%;padding:14px;border-radius:12px;border:none;background:#1A1208;color:#F5EDD8;font-family:'Noto Sans SC',sans-serif;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:30px;" onclick="go('s-join')">立即申请入会</button>
+  </div>
+</div>
+
+<!-- 商户列表页 -->
+<div class="screen" id="s-merchant">
+  <div class="page-hd">
+    <div class="back-btn" onclick="go('s-home')">‹ 返回</div>
+    <div class="page-title">已入会商户</div>
+    <div class="page-sub">16家合作伙伴 · 持续招募中</div>
+  </div>
+  <div class="merchant-list">
+    <div class="ml-row"><div class="ml-icon" style="background:#FEF3D7;">☕</div><div style="flex:1;"><div class="ml-name">马蒂尔</div><div class="ml-tag">咖啡·窑炉披萨·花艺·生活体验馆</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#F5EDE8;">🍄</div><div style="flex:1;"><div class="ml-name">云南菌子火锅</div><div class="ml-tag">特色火锅·可吃见手青全宴</div></div><span class="ml-badge green">全套会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E8F5E2;">🌿</div><div style="flex:1;"><div class="ml-name">GreenPark绿荫咖啡</div><div class="ml-tag">咖啡</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E6F0FB;">☕</div><div style="flex:1;"><div class="ml-name">eightOneOne · 811咖啡</div><div class="ml-tag">咖啡</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#FEF3D7;">🥐</div><div style="flex:1;"><div class="ml-name">MrTang唐先生烘焙</div><div class="ml-tag">烘焙</div></div><span class="ml-badge green">全套会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E8F5E2;">☕</div><div style="flex:1;"><div class="ml-name">恰好社区咖啡</div><div class="ml-tag">社区咖啡</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#F5EDE8;">👗</div><div style="flex:1;"><div class="ml-name">Attempt Coffee</div><div class="ml-tag">咖啡+女装复合店</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E6F0FB;">🍺</div><div style="flex:1;"><div class="ml-name">麻吉Bistro</div><div class="ml-tag">云南菜·精酿·鸡尾酒·水烟</div></div><span class="ml-badge green">全套会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E8F5E2;">🌿</div><div style="flex:1;"><div class="ml-name">菜缘妈妈菜·新店</div><div class="ml-tag">浙皖民间菜</div></div><span class="ml-badge green">全套会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#1A1208;">🚬</div><div style="flex:1;"><div class="ml-name">Florecer雪茄吧</div><div class="ml-tag">雪茄·精酿</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E6F0FB;">🍸</div><div style="flex:1;"><div class="ml-name">李白酒吧</div><div class="ml-tag">酒吧</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#F5EDE8;">🍷</div><div style="flex:1;"><div class="ml-name">红酒坊</div><div class="ml-tag">葡萄酒吧·私宴</div></div><span class="ml-badge green">全套会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E8F5E2;">🌿</div><div style="flex:1;"><div class="ml-name">菜缘妈妈菜·老店</div><div class="ml-tag">浙皖民间菜</div></div><span class="ml-badge green">全套会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#FEF3D7;">🍫</div><div style="flex:1;"><div class="ml-name">零巧</div><div class="ml-tag">无糖巧克力·甜品</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#E6F0FB;">🏨</div><div style="flex:1;"><div class="ml-name">泥巴墙</div><div class="ml-tag">特色餐厅·酒店外卖驿站</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-row"><div class="ml-icon" style="background:#1A1208;">🌸</div><div style="flex:1;"><div class="ml-name">Florecer雪茄吧·二店</div><div class="ml-tag">雪茄·精酿</div></div><span class="ml-badge amber">流量会员</span></div>
+    <div class="ml-more" onclick="go('s-join')">
+      <div class="ml-icon" style="background:#FEF3D7; width:46px; height:46px;">＋</div>
+      <div style="flex:1;"><div style="font-size:14px;font-weight:500;color:#A07020;">名额有限，持续招募中</div><div style="font-size:12px;color:#C8A050;margin-top:2px;">入会即加入富阳商业生态联盟</div></div>
+      <span style="font-size:12px;color:#A07020;">入会 ›</span>
+    </div>
+  </div>
+</div>
+
+<!-- 数据看板 -->
+<div class="screen" id="s-dashboard">
+  <div class="page-hd">
+    <div class="back-btn" onclick="go('s-home')">‹ 返回</div>
+    <div class="page-title">运营数据看板</div>
+    <div class="page-sub">入会后解锁专属数据报告</div>
+  </div>
+  <div class="lock-body">
+    <div class="lock-card">
+      <div class="lock-icon">🔐</div>
+      <div class="lock-title">此页面仅供入会商户查看</div>
+      <div class="lock-desc">入会后你将看到：流量诊断报告、探店排期日历、内容审计评分、季度数据复盘报告等完整数据</div>
+      <button class="lock-btn" onclick="go('s-join')">立即申请入会</button>
+    </div>
+    <div class="hint-card">
+      <div class="hint-title">入会后你将获得</div>
+      <div class="hint-item">📊 实时探店进度追踪</div>
+      <div class="hint-item">📋 内容审计评分详情</div>
+      <div class="hint-item">📈 季度+年度数字资产报告</div>
+      <div class="hint-item">🔔 系统自动消息推送</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var FORM = 'https://docs.qq.com/form/page/DQ2Z1UFhvRU1UVmNS';
+function go(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function pick(name, price) {
+  document.getElementById('sel-plan').textContent = name;
+  document.getElementById('sel-price').textContent = price;
+  go('s-redirect');
+}
+function openForm() {
+  window.location.href = FORM;
+}
+</script>
+</body>
+</html>
